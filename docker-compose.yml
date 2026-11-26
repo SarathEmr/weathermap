@@ -1,0 +1,22 @@
+services:
+  app:
+    build:
+      context: ./backend
+      args:
+        APP_PORT: ${APP_PORT:-3000}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    env_file:
+      - .env.${APP_ENV:-dev}
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        APP_PORT: ${APP_PORT:-3000}
+    ports:
+      - "80:80"
+    depends_on:
+      - app
+    restart: unless-stopped

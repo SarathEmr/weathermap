@@ -1,0 +1,16 @@
+services:
+  app:
+    image: 152088127957.dkr.ecr.ap-south-1.amazonaws.com/weathermap/weathermap-backend:latest
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    env_file:
+      - .env.${APP_ENV:-dev}
+    restart: unless-stopped
+
+  frontend:
+    image: 152088127957.dkr.ecr.ap-south-1.amazonaws.com/weathermap/weathermap-frontend:latest
+    ports:
+      - "80:80"
+    depends_on:
+      - app
+    restart: unless-stopped
