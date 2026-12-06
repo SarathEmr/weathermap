@@ -4,6 +4,8 @@ Go HTTP service backed by PostgreSQL.
 
 ## Run
 
+In local:
+
 ```sh
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
 ```
@@ -27,3 +29,13 @@ To run the app locally against staging RDS:
 ```sh
 docker compose --env-file .env.dev-stg up --build
 ```
+
+Deploying to EC2:
+
+```sh
+powershell -ExecutionPolicy Bypass -File ./deploy.ps1
+```
+
+## Documentation
+
+See the project documentation [here](https://docs.google.com/document/d/1Uvv6KfiBWhea5-YFCMzhNlixGGtbiBGblyVCSyl9F2w/edit?tab=t.0).
