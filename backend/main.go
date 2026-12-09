@@ -27,16 +27,17 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	defer db.load().Close()
+	defer db.Load().Close()
 
 	s := &server{db: db, config: config}
-	weatherDataRepo := repository.NewWeatherDataRepository(db.load())
+	weatherDataRepo := repository.NewWeatherDataRepository(db)
 	weatherDataController := controller.NewWeatherDataController(weatherDataRepo)
 	weatherDataHandler := handler.NewWeatherDataHandler(weatherDataController, config.CORSAllowedOrigin)
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", s.root)
 	mux.HandleFunc("/healthz", s.health)
 	mux.HandleFunc("/weatherdata", weatherDataHandler.GetWeatherData)
+	mux.HandleFunc("/weatherdata/recent", weatherDataHandler.GetWeatherData)
 
 	log.Println("app listening on :3000")
 	if err := http.ListenAndServe(":"+config.Port, mux); err != nil {
@@ -55,7 +56,7 @@ func (s *server) root(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *server) health(w http.ResponseWriter, r *http.Request) {
-	if err := s.db.load().PingContext(r.Context()); err != nil {
+	if err := s.db.Load().PingContext(r.Context()); err != nil {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"status": "unhealthy"})
 		return
 	}

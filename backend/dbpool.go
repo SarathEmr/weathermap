@@ -32,7 +32,7 @@ func newDBPool(ctx context.Context, cfg Config) (*dbPool, error) {
 	return p, nil
 }
 
-func (p *dbPool) load() *sql.DB { return p.current.Load().(*sql.DB) }
+func (p *dbPool) Load() *sql.DB { return p.current.Load().(*sql.DB) }
 
 func (p *dbPool) refresh(ctx context.Context, cfg Config) {
 	ticker := time.NewTicker(12 * time.Minute)
@@ -43,9 +43,11 @@ func (p *dbPool) refresh(ctx context.Context, cfg Config) {
 			log.Printf("ERROR database pool refresh failed: %v", err)
 			continue
 		}
-		old := p.load()
+		old := p.Load()
 		p.current.Store(db)
-		_ = old.Close()
+		if err := old.Close(); err != nil {
+			log.Printf("ERROR closing old database pool: %v", err)
+		}
 		log.Println("database pool refresh successful")
 	}
 }

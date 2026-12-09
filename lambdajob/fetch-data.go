@@ -30,9 +30,11 @@ type weatherResponse struct {
 	} `json:"clouds"`
 }
 
-func fetchData(ctx context.Context, db *sql.DB, cfg Config) error {
-	cities := []string{"trivandrum"} // todo : add more cities
+var cities = []string{"Trivandrum", "Palakkad", "Munnar", "Calicut",
+	"Chennai", "Coimbatore", "Madurai", "Rameswaram",
+	"Bengaluru", "Mysuru"}
 
+func fetchData(ctx context.Context, db *sql.DB, cfg Config) error {
 	client := &http.Client{Timeout: 5 * time.Second}
 
 	for _, city := range cities {

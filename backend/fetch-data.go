@@ -68,7 +68,7 @@ func (s *server) fetchData() {
 		}
 
 		observedAt := time.Unix(weather.Dt, 0).UTC()
-		_, err = s.db.load().ExecContext(context.Background(), `
+		_, err = s.db.Load().ExecContext(context.Background(), `
 			INSERT INTO weather_data (id, location_name, location_id, country, date, time, datetime, temp, feels_like, humidity, clouds)
 			VALUES (gen_random_uuid(), $1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
 			weather.Name, weather.ID, weather.Sys.Country,

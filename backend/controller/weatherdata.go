@@ -17,3 +17,7 @@ func NewWeatherDataController(repo repository.WeatherDataRepository) *WeatherDat
 func (c *WeatherDataController) GetWeatherData(ctx context.Context) ([]repository.WeatherData, error) {
 	return c.repository.List(ctx)
 }
+
+func (c *WeatherDataController) GetRecentWeatherData(ctx context.Context, hours int) ([]repository.WeatherData, error) {
+	return c.repository.ListRecent(ctx, hours)
+}

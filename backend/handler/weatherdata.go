@@ -5,12 +5,14 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"strconv"
 
 	"weathermap/repository"
 )
 
 type WeatherDataController interface {
 	GetWeatherData(context.Context) ([]repository.WeatherData, error)
+	GetRecentWeatherData(context.Context, int) ([]repository.WeatherData, error)
 }
 
 type WeatherDataHandler struct {
@@ -34,7 +36,23 @@ func (h *WeatherDataHandler) GetWeatherData(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	data, err := h.controller.GetWeatherData(r.Context())
+	var (
+		data []repository.WeatherData
+		err  error
+	)
+	if r.URL.Path == "/weatherdata/recent" {
+		hours := 24
+		if value := r.URL.Query().Get("hours"); value != "" {
+			hours, err = strconv.Atoi(value)
+			if err != nil || hours <= 0 {
+				http.Error(w, "hours must be a positive integer", http.StatusBadRequest)
+				return
+			}
+		}
+		data, err = h.controller.GetRecentWeatherData(r.Context(), hours)
+	} else {
+		data, err = h.controller.GetWeatherData(r.Context())
+	}
 	if err != nil {
 		http.Error(w, "failed to fetch weather data", http.StatusInternalServerError)
 		return
